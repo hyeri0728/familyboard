@@ -14,6 +14,7 @@
       --accent: #3d5a80;
       --accent-soft: #e9eff6;
       --tag-bg: #f0ece4;
+      --danger: #b85c5c;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -23,7 +24,7 @@
       padding: 18px;
       line-height: 1.5;
     }
-    .wrap { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    .wrap { max-width: 1000px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
     .card {
       background: var(--card);
       border: 1px solid var(--line);
@@ -32,11 +33,19 @@
       box-shadow: 0 2px 8px rgba(0,0,0,0.03);
     }
     .header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
-    .title-box h1 { font-size: 20px; font-weight: 700; }
+    .title-box h1 { font-size: 20px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
     .title-box p { font-size: 13px; color: var(--muted); }
+    .sync-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #eef1f4;
+      color: #6b7280;
+    }
+    .sync-badge.ok { background: #e8f5e9; color: #2e7d32; }
+    .sync-badge.err { background: #ffebee; color: #c62828; }
     .clock { font-size: 28px; font-weight: 700; letter-spacing: 0.5px; color: var(--accent); }
-    .weather { text-align: right; font-size: 13px; }
-    .weather strong { font-size: 15px; }
     .filters { display: flex; flex-wrap: wrap; gap: 8px; }
     .filters button {
       border: 1px solid var(--line);
@@ -53,12 +62,30 @@
       color: #fff;
       border-color: var(--accent);
     }
-    .section-title { font-size: 15px; font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .section-title { font-size: 15px; font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .section-sub { font-size: 12px; color: var(--muted); font-weight: 400; }
+
+    /* 날씨 & 옷차림 카드 */
+    .weather-grid { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; }
+    .weather-main { display: flex; align-items: center; gap: 14px; }
+    .weather-temp { font-size: 36px; font-weight: 700; color: var(--accent); line-height: 1; }
+    .weather-icon { font-size: 34px; }
+    .weather-meta { font-size: 13px; color: var(--muted); line-height: 1.5; }
+    .weather-meta strong { color: var(--text); font-size: 14px; }
+    .outfit-box {
+      flex: 1;
+      min-width: 240px;
+      background: var(--accent-soft);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13px;
+    }
+    .outfit-label { font-size: 11px; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+
+    /* 주간 일정 */
     .week-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
-    @media (max-width: 780px) {
+    @media (max-width: 820px) {
       .week-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .weather { text-align: left; }
     }
     .day-col {
       background: #faf9f6;
@@ -71,10 +98,11 @@
     .day-name { font-size: 12px; font-weight: 700; margin-bottom: 8px; color: var(--muted); }
     .day-col.today .day-name { color: var(--accent); }
     .event-item {
+      position: relative;
       background: #fff;
       border-left: 3px solid var(--accent);
       border-radius: 6px;
-      padding: 6px 7px;
+      padding: 6px 20px 6px 7px;
       margin-bottom: 6px;
       font-size: 12px;
       word-break: keep-all;
@@ -85,26 +113,51 @@
     .event-item.dad { border-left-color: #5b6c99; }
     .event-time { font-size: 11px; color: var(--muted); display: block; margin-bottom: 1px; }
     .event-note { font-size: 10.5px; color: #7a746a; display: block; margin-top: 2px; }
+    .del-btn {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      border: none;
+      background: transparent;
+      color: #b8b2a8;
+      font-size: 12px;
+      cursor: pointer;
+      padding: 0 3px;
+      line-height: 1;
+    }
+    .del-btn:hover { color: var(--danger); }
+
+    /* 체크리스트 */
     .checklist { display: flex; flex-direction: column; gap: 8px; }
     .check-item {
-      display: flex; align-items: center; justify-content: space-between;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
       padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 13px;
     }
     .check-item label { display: flex; align-items: center; gap: 8px; cursor: pointer; flex: 1; }
     .check-item.done span { text-decoration: line-through; color: var(--muted); }
-    .tag { font-size: 11px; background: var(--tag-bg); color: var(--muted); padding: 2px 7px; border-radius: 999px; }
+    .right-tools { display: flex; align-items: center; gap: 6px; }
+    .tag { font-size: 11px; background: var(--tag-bg); color: var(--muted); padding: 2px 7px; border-radius: 999px; white-space: nowrap; }
+    .todo-del {
+      border: none; background: transparent; color: #b8b2a8; font-size: 14px; cursor: pointer; padding: 0 4px;
+    }
+    .todo-del:hover { color: var(--danger); }
+
+    /* 입력 폼 */
     .add-row { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
     .add-row input, .add-row select {
-      padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; background: #fff;
+      padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; background: #fff; color: var(--text);
     }
-    .add-row input { flex: 1; min-width: 140px; }
+    .add-row input { flex: 1; min-width: 120px; }
     .add-row button {
       background: var(--accent); color: #fff; border: none; border-radius: 8px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
     }
+    .add-toggle {
+      font-size: 12px; color: var(--accent); background: var(--accent-soft); border: none; border-radius: 8px; padding: 5px 10px; font-weight: 600; cursor: pointer;
+    }
+    .schedule-form { display: none; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line); }
+    .schedule-form.open { display: block; }
     .progress-bar { height: 8px; background: var(--line); border-radius: 999px; overflow: hidden; margin-top: 6px; }
     .progress-fill { height: 100%; background: var(--accent); width: 0%; transition: width 0.25s; }
-    .news-box { font-size: 13px; color: var(--text); }
-    .news-tag { display: inline-block; font-size: 11px; background: var(--accent-soft); color: var(--accent); padding: 2px 8px; border-radius: 999px; font-weight: 600; margin-bottom: 6px; }
   </style>
 </head>
 <body>
@@ -112,14 +165,13 @@
     <!-- 상단 헤더 -->
     <div class="card header">
       <div class="title-box">
-        <h1>우리 가족 대시보드</h1>
+        <h1>
+          우리 가족 대시보드
+          <span class="sync-badge" id="syncBadge">연결 중...</span>
+        </h1>
         <p id="todayDate"></p>
       </div>
       <div class="clock" id="clock">00:00:00</div>
-      <div class="weather">
-        <div><strong>서울 성동구 · 겨울</strong></div>
-        <div style="color:var(--muted);">따뜻한 외투·목도리 챙기기</div>
-      </div>
     </div>
 
     <!-- 구성원 필터 -->
@@ -132,23 +184,64 @@
       <button data-member="가족">가족</button>
     </div>
 
-    <!-- 오늘의 읽을거리 -->
-    <div class="card news-box">
+    <!-- 오늘의 날씨 & 옷차림 -->
+    <div class="card">
       <div class="section-title">
-        <span>오늘의 한 줄 읽을거리 & 생각 질문</span>
-        <span class="section-sub">매일 함께 이야기해 보기</span>
+        <span>오늘의 날씨 & 옷차림</span>
+        <span class="section-sub" id="weatherLocation">서울 성동구 · 불러오는 중...</span>
       </div>
-      <span class="news-tag">생활·경제</span>
-      <div><strong>용돈을 기록하면 무엇이 달라질까요?</strong> 오늘 쓴 금액을 적어두고, 꼭 필요했던 소비와 아낄 수 있었던 소비를 한 가지씩 찾아보세요.</div>
+      <div class="weather-grid">
+        <div class="weather-main">
+          <div class="weather-icon" id="weatherIcon">🌤️</div>
+          <div class="weather-temp" id="weatherTemp">--°</div>
+          <div class="weather-meta">
+            <div><strong id="weatherDesc">날씨 정보 확인 중</strong></div>
+            <div id="weatherDetail">체감 --° · 최저 --° / 최고 --°</div>
+          </div>
+        </div>
+        <div class="outfit-box">
+          <div class="outfit-label">오늘의 추천 옷차림</div>
+          <div id="outfitText">기온을 불러온 뒤 알맞은 옷차림을 알려드려요.</div>
+        </div>
+      </div>
     </div>
 
     <!-- 주간 일정 -->
     <div class="card">
       <div class="section-title">
         <span>이번 주 일정</span>
-        <span class="section-sub" id="filterLabel">전체 보기</span>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="section-sub" id="filterLabel">전체 보기</span>
+          <button class="add-toggle" id="toggleScheduleForm">+ 일정 추가</button>
+        </div>
       </div>
       <div class="week-grid" id="weekGrid"></div>
+
+      <!-- 화면에서 바로 일정 추가 (실시간 동기화) -->
+      <div class="schedule-form" id="scheduleForm">
+        <div class="add-row" style="margin-top:0;">
+          <select id="schDay">
+            <option value="1">월요일</option>
+            <option value="2">화요일</option>
+            <option value="3">수요일</option>
+            <option value="4">목요일</option>
+            <option value="5">금요일</option>
+            <option value="6">토요일</option>
+            <option value="0">일요일</option>
+          </select>
+          <select id="schMember">
+            <option value="SY">SY</option>
+            <option value="EY">EY</option>
+            <option value="엄마">엄마</option>
+            <option value="아빠">아빠</option>
+            <option value="가족">가족</option>
+          </select>
+          <input id="schTime" type="text" placeholder="시간 (예: 16:00~19:00)" />
+          <input id="schTitle" type="text" placeholder="일정 이름 (예: 피아노)" />
+          <input id="schNote" type="text" placeholder="메모 (선택, 예: 셔틀 15:05)" />
+          <button id="addScheduleBtn">저장</button>
+        </div>
+      </div>
     </div>
 
     <!-- 오늘의 할 일 체크리스트 -->
@@ -168,56 +261,74 @@
           <option value="EY">EY</option>
         </select>
         <input id="newTodo" type="text" placeholder="할 일을 입력하고 추가 버튼을 누르세요" />
-        <button onclick="addTodo()">추가</button>
+        <button id="addTodoBtn">추가</button>
       </div>
     </div>
   </div>
 
-  <script>
-    // day: 0=일, 1=월, 2=화, 3=수, 4=목, 5=금, 6=토
-    const schedules = [
-      // 엄마 (월~금)
-      { day: 1, member: "엄마", time: "09:30~12:30", title: "오전 근무" },
-      { day: 2, member: "엄마", time: "09:30~12:30", title: "오전 근무" },
-      { day: 3, member: "엄마", time: "09:30~12:30", title: "오전 근무" },
-      { day: 4, member: "엄마", time: "09:30~12:30", title: "오전 근무" },
-      { day: 5, member: "엄마", time: "09:30~12:30", title: "오전 근무" },
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getFirestore, collection, onSnapshot, addDoc, updateDoc, deleteDoc, doc, getDocs, serverTimestamp, query, orderBy
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-      // 아빠 (화·목)
-      { day: 2, member: "아빠", time: "저녁", title: "수영" },
-      { day: 4, member: "아빠", time: "저녁", title: "수영" },
-
-      // SY
-      { day: 1, member: "SY", time: "16:00~19:00", title: "청담어학원본원", note: "셔틀 15:05 / 하차 19:30경" },
-      { day: 5, member: "SY", time: "16:00~19:00", title: "청담어학원본원", note: "셔틀 15:05 / 하차 19:30경" },
-      { day: 2, member: "SY", time: "18:40~21:55", title: "올림피아드수학", note: "셔틀 18:15 / 하차 22:15" },
-      { day: 4, member: "SY", time: "18:40~21:55", title: "올림피아드수학", note: "셔틀 18:15 / 하차 22:15" },
-
-      // EY
-      { day: 1, member: "EY", time: "17:00~18:20", title: "브래인속수학" },
-      { day: 2, member: "EY", time: "15:00~17:15", title: "에이프릴어학원" },
-      { day: 4, member: "EY", time: "15:00~17:15", title: "에이프릴어학원" },
-      { day: 5, member: "EY", time: "14:40~16:00", title: "브래인속수학" }
-    ];
-
-    const memberClass = {
-      "SY": "sy",
-      "EY": "ey",
-      "엄마": "mom",
-      "아빠": "dad",
-      "가족": ""
+    const firebaseConfig = {
+      apiKey: "AIzaSyCKMIPqLLESptUbKffVWciNDaM4SVZvziE",
+      authDomain: "familyboard-f2636.firebaseapp.com",
+      projectId: "familyboard-f2636",
+      storageBucket: "familyboard-f2636.firebasestorage.app",
+      messagingSenderId: "607172834676",
+      appId: "1:607172834676:web:3d25abbe286563f0dda821"
     };
 
-    const defaultTodos = [
-      { id: 1, member: "SY", text: "독서 및 일기 쓰기", done: false },
-      { id: 2, member: "EY", text: "숙제 및 준비물 챙기기", done: false },
-      { id: 3, member: "가족", text: "내일 등교·출근 복장 미리 확인", done: false }
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const schedulesCol = collection(db, "schedules");
+    const todosCol = collection(db, "todos");
+
+    const syncBadge = document.getElementById("syncBadge");
+    const setSyncStatus = (text, cls) => {
+      syncBadge.textContent = text;
+      syncBadge.className = "sync-badge " + (cls || "");
+    };
+
+    const initialSchedules = [
+      { day: 1, member: "엄마", time: "09:30~12:30", title: "아르바이트", note: "" },
+      { day: 2, member: "엄마", time: "09:30~12:30", title: "아르바이트", note: "" },
+      { day: 3, member: "엄마", time: "09:30~12:30", title: "아르바이트", note: "" },
+      { day: 4, member: "엄마", time: "09:30~12:30", title: "아르바이트", note: "" },
+      { day: 5, member: "엄마", time: "09:30~12:30", title: "아르바이트", note: "" },
+      { day: 2, member: "아빠", time: "저녁", title: "수영", note: "" },
+      { day: 4, member: "아빠", time: "저녁", title: "수영", note: "" },
+      { day: 1, member: "SY", time: "16:00~19:00", title: "청담어학원", note: "셔틀 15:05 / 하차 19:30" },
+      { day: 5, member: "SY", time: "16:00~19:00", title: "청담어학원", note: "셔틀 15:05 / 하차 19:30" },
+      { day: 2, member: "SY", time: "18:40~21:55", title: "올림피아드수학", note: "셔틀 18:15 / 하차 22:15" },
+      { day: 4, member: "SY", time: "18:40~21:55", title: "올림피아드수학", note: "셔틀 18:15 / 하차 22:15" },
+      { day: 1, member: "EY", time: "17:00~18:20", title: "브래인속수학", note: "" },
+      { day: 2, member: "EY", time: "15:00~17:15", title: "에이프릴어학원", note: "" },
+      { day: 4, member: "EY", time: "15:00~17:15", title: "에이프릴어학원", note: "" },
+      { day: 5, member: "EY", time: "14:40~16:00", title: "브래인속수학", note: "" }
     ];
 
-    let todos = JSON.parse(localStorage.getItem("family_todos") || "null") || defaultTodos;
+    const initialTodos = [
+      { member: "SY", text: "독서 및 일기 쓰기", done: false },
+      { member: "EY", text: "숙제 및 준비물 챙기기", done: false },
+      { member: "가족", text: "내일 등교·출근 복장 미리 확인", done: false }
+    ];
+
+    let schedules = [];
+    let todos = [];
     let currentMember = "전체";
     const dayNames = ["일", "월", "화", "수", "목", "금", "토"];
+    const memberClass = { "SY": "sy", "EY": "ey", "엄마": "mom", "아빠": "dad", "가족": "" };
 
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[m]);
+    }
+
+    // 시계
     function updateClock() {
       const now = new Date();
       document.getElementById("clock").textContent = now.toTimeString().slice(0, 8);
@@ -227,6 +338,58 @@
     setInterval(updateClock, 1000);
     updateClock();
 
+    // 날씨
+    function getWeatherInfo(code) {
+      if (code === 0) return { icon: "☀️", desc: "맑음" };
+      if (code <= 2) return { icon: "🌤️", desc: "구름 조금" };
+      if (code === 3) return { icon: "☁️", desc: "흐림" };
+      if (code === 45 || code === 48) return { icon: "🌫️", desc: "안개" };
+      if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return { icon: "🌧️", desc: "비" };
+      if ((code >= 71 && code <= 77) || code === 85 || code === 86) return { icon: "❄️", desc: "눈" };
+      if (code >= 95) return { icon: "⛈️", desc: "뇌우" };
+      return { icon: "🌤️", desc: "보통" };
+    }
+
+    function getOutfitAdvice(temp, isRainOrSnow) {
+      let text = "";
+      if (temp <= 4) text = "패딩·두꺼운 코트, 히트텍, 기모 상하의, 목도리·장갑";
+      else if (temp <= 8) text = "울코트·경량패딩, 니트·맨투맨, 기모 바지, 목도리";
+      else if (temp <= 11) text = "트렌치코트·야상·자켓, 니트, 청바지·면바지";
+      else if (temp <= 16) text = "자켓·가디건·얇은 점퍼, 긴팔 셔츠·니트";
+      else if (temp <= 19) text = "얇은 니트·맨투맨·가디건, 면바지";
+      else if (temp <= 22) text = "얇은 긴팔 셔츠·블라우스, 슬랙스·면바지";
+      else if (temp <= 27) text = "반팔·얇은 셔츠, 반바지·면바지";
+      else text = "민소매·반팔, 시원한 반바지·린넨 소재";
+      if (isRainOrSnow) text += " (우산 챙기기!)";
+      return text;
+    }
+
+    async function loadWeather() {
+      const url = "https://api.open-meteo.com/v1/forecast?latitude=37.5633&longitude=127.0371&current=temperature_2m,apparent_temperature,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=Asia%2FSeoul";
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        const temp = Math.round(data.current.temperature_2m);
+        const feels = Math.round(data.current.apparent_temperature);
+        const minT = Math.round(data.daily.temperature_2m_min[0]);
+        const maxT = Math.round(data.daily.temperature_2m_max[0]);
+        const info = getWeatherInfo(data.current.weather_code);
+        const wet = info.desc === "비" || info.desc === "눈" || info.desc === "뇌우";
+
+        document.getElementById("weatherIcon").textContent = info.icon;
+        document.getElementById("weatherTemp").textContent = `${temp}°`;
+        document.getElementById("weatherDesc").textContent = info.desc;
+        document.getElementById("weatherDetail").textContent = `체감 ${feels}° · 최저 ${minT}° / 최고 ${maxT}°`;
+        document.getElementById("weatherLocation").textContent = "서울 성동구 · 실시간";
+        document.getElementById("outfitText").textContent = getOutfitAdvice(feels, wet);
+      } catch (e) {
+        document.getElementById("weatherLocation").textContent = "서울 성동구 · 연결 확인 필요";
+        document.getElementById("weatherDesc").textContent = "날씨를 불러오지 못했습니다";
+        document.getElementById("outfitText").textContent = "따뜻한 외투와 목도리를 챙기세요.";
+      }
+    }
+
+    // 렌더링
     function renderWeek() {
       const grid = document.getElementById("weekGrid");
       const todayIdx = new Date().getDay();
@@ -235,18 +398,40 @@
         const col = document.createElement("div");
         col.className = "day-col" + (idx === todayIdx ? " today" : "");
         const items = schedules
-          .filter(s => s.day === idx && (currentMember === "전체" || s.member === currentMember))
-          .sort((a, b) => a.time.localeCompare(b.time));
-        col.innerHTML = `<div class="day-name">${d}${idx === todayIdx ? " · 오늘" : ""}</div>` +
-          (items.length
-            ? items.map(i => `
-              <div class="event-item ${memberClass[i.member] || ""}">
-                <span class="event-time">${i.time} · ${i.member}</span>
-                <strong>${i.title}</strong>
-                ${i.note ? `<span class="event-note">${i.note}</span>` : ""}
-              </div>
-            `).join("")
-            : `<div style="font-size:11px;color:#b0aaa0;">일정 없음</div>`);
+          .filter(s => Number(s.day) === idx && (currentMember === "전체" || s.member === currentMember))
+          .sort((a, b) => String(a.time || "").localeCompare(String(b.time || "")));
+
+        const titleEl = document.createElement("div");
+        titleEl.className = "day-name";
+        titleEl.textContent = `${d}${idx === todayIdx ? " · 오늘" : ""}`;
+        col.appendChild(titleEl);
+
+        if (!items.length) {
+          const empty = document.createElement("div");
+          empty.style.cssText = "font-size:11px;color:#b0aaa0;";
+          empty.textContent = "일정 없음";
+          col.appendChild(empty);
+        } else {
+          items.forEach(i => {
+            const box = document.createElement("div");
+            box.className = `event-item ${memberClass[i.member] || ""}`;
+            box.innerHTML = `
+              <span class="event-time">${escapeHtml(i.time)} · ${escapeHtml(i.member)}</span>
+              <strong>${escapeHtml(i.title)}</strong>
+              ${i.note ? `<span class="event-note">${escapeHtml(i.note)}</span>` : ""}
+            `;
+            const del = document.createElement("button");
+            del.className = "del-btn";
+            del.textContent = "×";
+            del.title = "일정 삭제";
+            del.addEventListener("click", async () => {
+              if (!confirm(`"${i.title}" 일정을 삭제할까요?`)) return;
+              await deleteDoc(doc(db, "schedules", i.id));
+            });
+            box.appendChild(del);
+            col.appendChild(box);
+          });
+        }
         grid.appendChild(col);
       });
       document.getElementById("filterLabel").textContent = `${currentMember} 보기`;
@@ -260,33 +445,109 @@
       document.getElementById("progressText").textContent = `${doneCount} / ${visible.length} 완료 (${pct}%)`;
       document.getElementById("progressFill").style.width = pct + "%";
 
-      list.innerHTML = visible.map(t => `
-        <div class="check-item ${t.done ? "done" : ""}">
-          <label>
-            <input type="checkbox" ${t.done ? "checked" : ""} onchange="toggleTodo(${t.id})" />
-            <span>${t.text}</span>
-          </label>
-          <span class="tag">${t.member}</span>
-        </div>
-      `).join("");
+      list.innerHTML = "";
+      visible.forEach(t => {
+        const row = document.createElement("div");
+        row.className = "check-item" + (t.done ? " done" : "");
+
+        const label = document.createElement("label");
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = !!t.done;
+        cb.addEventListener("change", () => updateDoc(doc(db, "todos", t.id), { done: cb.checked }));
+
+        const span = document.createElement("span");
+        span.textContent = t.text;
+        label.append(cb, span);
+
+        const right = document.createElement("div");
+        right.className = "right-tools";
+        const tag = document.createElement("span");
+        tag.className = "tag";
+        tag.textContent = t.member;
+        const del = document.createElement("button");
+        del.className = "todo-del";
+        del.textContent = "×";
+        del.title = "삭제";
+        del.addEventListener("click", () => deleteDoc(doc(db, "todos", t.id)));
+
+        right.append(tag, del);
+        row.append(label, right);
+        list.appendChild(row);
+      });
     }
 
-    function toggleTodo(id) {
-      todos = todos.map(t => t.id === id ? { ...t, done: !t.done } : t);
-      localStorage.setItem("family_todos", JSON.stringify(todos));
-      renderTodos();
+    // 최초 1회 기본 데이터 자동 입력 (DB가 비어있을 때만)
+    async function seedIfEmpty() {
+      const schSnap = await getDocs(schedulesCol);
+      if (schSnap.empty) {
+        for (const s of initialSchedules) await addDoc(schedulesCol, s);
+      }
+      const todoSnap = await getDocs(todosCol);
+      if (todoSnap.empty) {
+        for (const t of initialTodos) await addDoc(todosCol, { ...t, createdAt: serverTimestamp() });
+      }
     }
 
-    function addTodo() {
+    // 실시간 구독 시작
+    seedIfEmpty()
+      .then(() => {
+        onSnapshot(schedulesCol, (snap) => {
+          schedules = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          setSyncStatus("● 실시간 연결됨", "ok");
+          renderWeek();
+        }, () => setSyncStatus("연결 오류", "err"));
+
+        onSnapshot(query(todosCol, orderBy("createdAt", "asc")), (snap) => {
+          todos = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          renderTodos();
+        }, () => setSyncStatus("연결 오류", "err"));
+      })
+      .catch(() => setSyncStatus("DB 규칙 확인 필요", "err"));
+
+    // 일정 추가 폼
+    document.getElementById("toggleScheduleForm").addEventListener("click", () => {
+      document.getElementById("scheduleForm").classList.toggle("open");
+    });
+
+    document.getElementById("addScheduleBtn").addEventListener("click", async () => {
+      const title = document.getElementById("schTitle").value.trim();
+      const time = document.getElementById("schTime").value.trim();
+      if (!title || !time) {
+        alert("시간과 일정 이름을 입력해 주세요.");
+        return;
+      }
+      await addDoc(schedulesCol, {
+        day: Number(document.getElementById("schDay").value),
+        member: document.getElementById("schMember").value,
+        time,
+        title,
+        note: document.getElementById("schNote").value.trim()
+      });
+      document.getElementById("schTime").value = "";
+      document.getElementById("schTitle").value = "";
+      document.getElementById("schNote").value = "";
+    });
+
+    // 할 일 추가
+    const addTodo = async () => {
       const input = document.getElementById("newTodo");
       const text = input.value.trim();
       if (!text) return;
-      todos.push({ id: Date.now(), member: document.getElementById("newMember").value, text, done: false });
-      localStorage.setItem("family_todos", JSON.stringify(todos));
       input.value = "";
-      renderTodos();
-    }
+      await addDoc(todosCol, {
+        member: document.getElementById("newMember").value,
+        text,
+        done: false,
+        createdAt: serverTimestamp()
+      });
+    };
+    document.getElementById("addTodoBtn").addEventListener("click", addTodo);
+    document.getElementById("newTodo").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") addTodo();
+    });
 
+    // 구성원 필터
     document.querySelectorAll("#filters button").forEach(btn => {
       btn.addEventListener("click", () => {
         document.querySelectorAll("#filters button").forEach(b => b.classList.remove("active"));
@@ -297,8 +558,7 @@
       });
     });
 
-    renderWeek();
-    renderTodos();
+    loadWeather();
   </script>
 </body>
 </html>
