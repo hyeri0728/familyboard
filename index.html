@@ -51,22 +51,34 @@
     .sync-badge.ok { background: #e8f5e9; color: #2e7d32; }
     .sync-badge.err { background: #ffebee; color: #c62828; }
     .clock { font-size: 28px; font-weight: 700; letter-spacing: 0.5px; color: var(--accent); }
-    .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    /* 구성원 필터 (우리 가족 일정 카드 내부) */
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
     .filters button {
       border: 1px solid var(--line);
-      background: var(--card);
+      background: #faf9f6;
       color: var(--text);
-      padding: 7px 14px;
+      padding: 6px 13px;
       border-radius: 999px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
+    }
+    .filters button:hover {
+      border-color: var(--accent);
+      color: var(--accent);
     }
     .filters button.active {
       background: var(--accent);
       color: #fff;
       border-color: var(--accent);
     }
+
     .section-title { font-size: 15px; font-weight: 700; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .section-sub { font-size: 12px; color: var(--muted); font-weight: 400; }
 
@@ -449,16 +461,6 @@
       <div class="clock" id="clock">00:00:00</div>
     </div>
 
-    <!-- 구성원 필터 -->
-    <div class="filters" id="filters">
-      <button class="active" data-member="전체">전체</button>
-      <button data-member="엄마">엄마</button>
-      <button data-member="아빠">아빠</button>
-      <button data-member="SY">SY</button>
-      <button data-member="EY">EY</button>
-      <button data-member="가족">가족</button>
-    </div>
-
     <!-- 오늘의 날씨 & 옷차림 -->
     <div class="card">
       <div class="section-title">
@@ -522,6 +524,16 @@
           <span class="section-sub" id="filterLabel">전체 보기</span>
           <button class="add-toggle" id="toggleScheduleForm">+ 일정 추가</button>
         </div>
+      </div>
+
+      <!-- 구성원 필터 버튼 (여기로 이동) -->
+      <div class="filters" id="filters">
+        <button class="active" data-member="전체">전체</button>
+        <button data-member="엄마">엄마</button>
+        <button data-member="아빠">아빠</button>
+        <button data-member="SY">SY</button>
+        <button data-member="EY">EY</button>
+        <button data-member="가족">가족</button>
       </div>
 
       <!-- 날짜 이동 및 주간/월간 전환 -->
@@ -614,7 +626,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import {
-      getFirestore, collection, onSnapshot, addDoc, updateDoc, deleteDoc, doc, getDocs, serverTimestamp, query, orderBy
+      getFirestore, collection, onSnapshot, addDoc, updateDoc, deleteDoc, doc, getDocs, serverTimestamp, query, orderBy, arrayUnion
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -714,6 +726,35 @@
       const m = String(d.getMonth() + 1).padStart(2, "0");
       const day = String(d.getDate()).padStart(2, "0");
       return `${y}-${m}-${day}`;
+    }
+
+    // 일정 삭제 공통 처리 (반복 일정은 해당 날짜만 삭제 / 전체 삭제 선택)
+    async function handleDeleteSchedule(item, cellDate) {
+      const isOnce = Boolean(item.date);
+      const cellIso = toISO(cellDate);
+      const rangeText = isOnce && item.endDate && item.endDate !== item.date
+        ? `${item.date.slice(5).replace("-", "/")}~${item.endDate.slice(5).replace("-", "/")}`
+        : "";
+
+      if (isOnce) {
+        const msg = rangeText
+          ? `"${item.title}" (${rangeText}) 일정을 전체 삭제할까요?`
+          : `"${item.title}" 일정을 삭제할까요?`;
+        if (!confirm(msg)) return;
+        await deleteDoc(doc(db, "schedules", item.id));
+        return;
+      }
+
+      const onlyThisDay = confirm(
+        `"${item.title}" 일정을 [${formatMD(cellDate)}] 하루만 삭제할까요?\n\n• 확인: 이 날짜만 삭제\n• 취소: 다음 단계에서 전체 삭제 선택`
+      );
+      if (onlyThisDay) {
+        await updateDoc(doc(db, "schedules", item.id), {
+          exceptions: arrayUnion(cellIso)
+        });
+      } else if (confirm(`매주 반복되는 "${item.title}" 일정을 전체 삭제할까요?`)) {
+        await deleteDoc(doc(db, "schedules", item.id));
+      }
     }
 
     // 오늘의 시사·상식 로테이션
@@ -826,7 +867,7 @@
       });
     }
 
-    // 특정 날짜에 해당하는 일정 (요일 반복 + 단발성/기간 일정 함께 조회)
+    // 특정 날짜에 해당하는 일정 (요일 반복 + 단발성/기간 일정 함께 조회, 제외 날짜 반영)
     function getItemsForDate(cellDate) {
       const dowIdx = cellDate.getDay();
       const iso = toISO(cellDate);
@@ -837,10 +878,11 @@
             const end = s.endDate || s.date;
             return iso >= s.date && iso <= end;
           }
-          return Number(s.day) === dowIdx;
+          if (Number(s.day) !== dowIdx) return false;
+          if (Array.isArray(s.exceptions) && s.exceptions.includes(iso)) return false;
+          return true;
         })
         .sort((a, b) => {
-          // 특정 날짜 일정을 위쪽에 먼저 표시
           const aOnce = a.date ? 0 : 1;
           const bOnce = b.date ? 0 : 1;
           if (aOnce !== bOnce) return aOnce - bOnce;
@@ -896,13 +938,7 @@
             del.className = "del-btn";
             del.textContent = "×";
             del.title = "일정 삭제";
-            del.addEventListener("click", async () => {
-              const msg = isOnce && i.endDate && i.endDate !== i.date
-                ? `"${i.title}" (${rangeText}) 일정을 전체 삭제할까요?`
-                : `"${i.title}" 일정을 삭제할까요?`;
-              if (!confirm(msg)) return;
-              await deleteDoc(doc(db, "schedules", i.id));
-            });
+            del.addEventListener("click", () => handleDeleteSchedule(i, cellDate));
             box.appendChild(del);
             col.appendChild(box);
           });
@@ -960,10 +996,7 @@
           ev.className = `month-event ${memberClass[item.member] || ""}${isOnce ? " once" : ""}`;
           ev.title = `${isOnce ? "[특정 날짜] " : ""}${item.time || "종일"} · ${item.member} · ${item.title}${item.note ? " (" + item.note + ")" : ""} (클릭 시 삭제)`;
           ev.textContent = `${isOnce ? "📅 " : ""}${item.member} ${item.title}`;
-          ev.addEventListener("click", async () => {
-            if (!confirm(`"${item.title}" (${item.member}) 일정을 삭제할까요?`)) return;
-            await deleteDoc(doc(db, "schedules", item.id));
-          });
+          ev.addEventListener("click", () => handleDeleteSchedule(item, cellDate));
           cell.appendChild(ev);
         });
 
@@ -1168,7 +1201,7 @@
           return;
         }
         await Promise.all(
-          checkedDays.map(day => addDoc(schedulesCol, { type: "weekly", day, member, time, title, note }))
+          checkedDays.map(day => addDoc(schedulesCol, { type: "weekly", day, member, time, title, note, exceptions: [] }))
         );
         document.querySelectorAll('#dayPicker input[type="checkbox"]').forEach(cb => { cb.checked = false; });
       } else {
